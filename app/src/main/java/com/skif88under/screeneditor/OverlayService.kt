@@ -10,6 +10,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -45,6 +47,13 @@ class OverlayService : Service() {
             setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
+            isFocusable = true
+            isFocusableInTouchMode = true
+        }
+        input.setOnClickListener {
+            input.requestFocus()
+            (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                .showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
         }
         val apply = Button(this).apply {
             text = "Показать DEMO-метку"
@@ -83,21 +92,40 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             type,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            // The overlay must be focusable so EditText can receive the soft keyboard.
+            // NOT_TOUCH_MODAL lets taps outside the panel reach the app underneath.
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 140 }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 24
+            y = 140
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+        }
         header.setOnTouchListener(object : View.OnTouchListener {
-            private var sx = 0; private var sy = 0; private var tx = 0f; private var ty = 0f
+            private var sx = 0
+            private var sy = 0
+            private var tx = 0f
+            private var ty = 0f
             override fun onTouch(v: View, e: MotionEvent): Boolean {
                 when (e.action) {
-                    MotionEvent.ACTION_DOWN -> { sx = params.x; sy = params.y; tx = e.rawX; ty = e.rawY; return true }
+                    MotionEvent.ACTION_DOWN -> {
+                        sx = params.x
+                        sy = params.y
+                        tx = e.rawX
+                        ty = e.rawY
+                        return true
+                    }
                     MotionEvent.ACTION_MOVE -> {
                         params.x = sx + (e.rawX - tx).toInt()
                         params.y = sy + (e.rawY - ty).toInt()
-                        wm.updateViewLayout(container, params); return true
+                        wm.updateViewLayout(container, params)
+                        return true
                     }
                 }
-                return true
+                return e.action == MotionEvent.ACTION_UP
             }
         })
         panel = container
