@@ -1,18 +1,19 @@
-# Background Fullscreen
+# Screen Editor DEMO
 
-Android utility that attempts to apply Android's legacy immersive-mode policy to selected apps through Shizuku (ADB shell privileges; no root required).
+Android overlay tool for creating clearly labelled demonstration screenshots.
 
-## Important compatibility note
+## Features (MVP)
+- Floating editor panel above other apps.
+- Manually entered test text.
+- Movable panel (drag its title).
+- Visible **DEMO** label on every displayed replacement value.
+- No root and no Shizuku required.
 
-The app uses the legacy `settings put global policy_control immersive.full=...` mechanism. Android 10+ and vendor firmware may ignore or remove this policy; Android 16 compatibility is **not guaranteed**. Shizuku grants shell-level access, but it cannot keep another app's Activity in the foreground after that app is minimized. This app therefore does not promise fullscreen while an app is in the background.
+This app does not read or alter Yandex Pro data. It draws a clearly marked demo overlay for mockups and testing only.
 
 ## Build
+GitHub Actions builds a debug APK on every push to `main`.
+Open **Actions → Android CI → latest successful run → Artifacts** to download `screen-editor-debug-apk`.
 
-Pushes to `main` trigger GitHub Actions. Open **Actions → Android CI → latest run → Artifacts** to download the debug APK.
-
-Requirements: Android 8.0+, Shizuku installed and running, and Shizuku permission granted to this app. On non-rooted devices Shizuku is started using Wireless debugging on Android 11+.
-
-## Shizuku
-
-Uses the official Shizuku API and provider, version 13.1.5:
-https://github.com/RikkaApps/Shizuku-API
+## Install
+Install the downloaded APK on Android 8.0 or newer. Grant “Display over other apps”, then start the floating editor.
